@@ -1,0 +1,64 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wa-bridge",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-16",
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [{ "pattern": "wa-bridge.example.com", "custom_domain": true }],
+  "assets": {
+    "directory": "../web/dist/whatsapp",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/mcp", "/collector/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wa-bridge",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "wa-bridge-media" }],
+  "vars": {
+    "PLATFORM": "whatsapp",
+    "APP_ORIGIN": "https://wa-bridge.example.com",
+    "ACCESS_AUD": "REPLACE_WITH_ACCESS_APPLICATION_AUD",
+    "ACCESS_ISSUER": "https://your-team.cloudflareaccess.com"
+  },
+  "secrets": { "required": ["COLLECTOR_TOKEN"] },
+  "observability": { "enabled": true },
+  // TG Bridge: `wrangler deploy --env telegram`. Bindings and vars are not inherited, so each is
+  // restated; only the names differ from WhatsApp's.
+  "env": {
+    "telegram": {
+      "name": "tg-bridge",
+      "routes": [{ "pattern": "tg-bridge.example.com", "custom_domain": true }],
+      "assets": {
+        "directory": "../web/dist/telegram",
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": ["/api/*", "/mcp", "/collector/*"]
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "tg-bridge",
+          "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      // Its lifecycle rule (set with `wrangler r2 bucket lifecycle`, not here) expires objects
+      // after 2 days: past MEDIA_CACHE_SECONDS, so D1 stops calling a file stored first.
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "tg-bridge-media" }],
+      "vars": {
+        "PLATFORM": "telegram",
+        "APP_ORIGIN": "https://tg-bridge.example.com",
+        "ACCESS_AUD": "REPLACE_WITH_ACCESS_APPLICATION_AUD",
+        "ACCESS_ISSUER": "https://your-team.cloudflareaccess.com"
+      },
+      "secrets": { "required": ["COLLECTOR_TOKEN"] }
+    }
+  }
+}

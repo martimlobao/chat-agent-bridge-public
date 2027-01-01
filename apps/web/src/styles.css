@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/*
+ * Semantic colours, light and dark. `color-scheme` on <html> picks the side: the system's,
+ * unless data-theme pins one. One hue throughout, set per platform below, which also tints the
+ * neutrals; the accent's chroma scales by how much that hue can hold. Every colour stays inside
+ * sRGB and every text colour keeps 4.5:1 on the backgrounds it is used on.
+ */
+@theme {
+  --color-canvas: light-dark(oklch(0.975 0.012 var(--hue)), oklch(0.17 0.012 var(--hue)));
+  --color-surface: light-dark(oklch(1 0 0), oklch(0.21 0.012 var(--hue)));
+  --color-raised: light-dark(oklch(0.955 0.014 var(--hue)), oklch(0.26 0.014 var(--hue)));
+  --color-thread: light-dark(oklch(0.95 0.016 var(--hue)), oklch(0.155 0.01 var(--hue)));
+  --color-ink: light-dark(oklch(0.23 0.012 var(--hue)), oklch(0.94 0.006 var(--hue)));
+  --color-muted: light-dark(oklch(0.47 0.012 var(--hue)), oklch(0.72 0.012 var(--hue)));
+  --color-line: light-dark(oklch(0.9 0.01 var(--hue)), oklch(0.32 0.012 var(--hue)));
+  --color-accent: light-dark(
+    oklch(0.5 calc(0.12 * var(--accent-chroma)) var(--hue)),
+    oklch(0.74 calc(0.12 * var(--accent-chroma)) var(--hue))
+  );
+  --color-accent-strong: light-dark(
+    oklch(0.44 calc(0.12 * var(--accent-chroma)) var(--hue)),
+    oklch(0.8 calc(0.1 * var(--accent-chroma)) var(--hue))
+  );
+  --color-on-accent: light-dark(
+    oklch(1 0 0),
+    oklch(0.17 calc(0.02 * var(--accent-chroma)) var(--hue))
+  );
+  --color-accent-soft: light-dark(
+    oklch(0.94 calc(0.03 * var(--accent-chroma)) var(--hue)),
+    oklch(0.3 calc(0.05 * var(--accent-chroma)) var(--hue))
+  );
+  --color-bubble-in: light-dark(oklch(1 0 0), oklch(0.26 0.012 var(--hue)));
+  --color-bubble-out: light-dark(
+    oklch(0.925 calc(0.04 * var(--accent-chroma)) var(--hue)),
+    oklch(0.33 calc(0.06 * var(--accent-chroma)) var(--hue))
+  );
+  --color-highlight: light-dark(oklch(0.93 0.09 95), oklch(0.42 0.08 95));
+  --color-danger: light-dark(oklch(0.5 0.19 27), oklch(0.72 0.15 27));
+  --color-danger-soft: light-dark(oklch(0.95 0.022 27), oklch(0.3 0.06 27));
+  --color-notice: light-dark(oklch(0.96 0.04 85), oklch(0.3 0.05 80));
+  --color-notice-ink: light-dark(oklch(0.38 0.08 70), oklch(0.9 0.06 85));
+}
+
+/* `data-platform` is set on <html> at build time; see index.html. */
+html[data-platform="whatsapp"] {
+  /* Green: at L 0.5 it holds little more than 0.12. */
+  --hue: 150;
+  --accent-chroma: 1;
+}
+html[data-platform="telegram"] {
+  /* Blue: its pale tints (accent-soft, bubble-out) leave sRGB first, so the accent scales down. */
+  --hue: 250;
+  --accent-chroma: 0.92;
+}
+
+/*
+ * A list row's inset divider while it touches a full-width highlight: the row's own
+ * (selected or hovered) or the row's below. Shown, it would hang against the highlight's edge.
+ */
+@custom-variant beside-highlight {
+  li:has([aria-current="page"]) &,
+  li:has(+ li [aria-current="page"]) & {
+    @slot;
+  }
+  @media (hover: hover) {
+    li:hover &,
+    li:has(+ li:hover) & {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+    &[data-theme="light"] {
+      color-scheme: light;
+    }
+    &[data-theme="dark"] {
+      color-scheme: dark;
+    }
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-canvas text-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+  dialog::backdrop {
+    background: oklch(0 0 0 / 0.45);
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "@bridge/worker",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "typegen": "wrangler types --include-runtime=false --strict-vars=false",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run",
+    "dev:migrate": "wrangler d1 migrations apply DB --local -c wrangler.dev.jsonc",
+    "dev:worker": "wrangler dev -c wrangler.dev.jsonc --port 8787",
+    "dev:seed": "bun dev/seed.ts",
+    "dev:link": "bun dev/seed.ts --link",
+    "dev:collector": "bun dev/collector.ts",
+    "dev:typecheck": "tsc --noEmit -p dev/tsconfig.json && tsc --noEmit -p dev/tsconfig.scripts.json"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.9.1",
+    "@bridge/shared": "workspace:*",
+    "hono": "^4.13.19",
+    "jose": "^6.2.17",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.8.3",
+    "@cloudflare/workers-types": "^5.20261116.1",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.163.0"
+  }
+}

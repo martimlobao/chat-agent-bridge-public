@@ -1,0 +1,12 @@
+{
+  "extends": "../worker/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "../worker/src",
+    "outDir": "./.api-types",
+    "types": ["../worker/node_modules/@cloudflare/workers-types"]
+  },
+  "include": ["../worker/src", "../worker/worker-configuration.d.ts"]
+}

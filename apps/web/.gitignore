@@ -1,0 +1,3 @@
+dist/
+# Declarations emitted from the Worker so the app can infer API types (bun run api-types).
+.api-types/

@@ -1,0 +1,61 @@
+// Local development only: `bun run dev:worker`. Uses dev/entry.ts to fake the
+// Cloudflare Access identity. Never deploy with this file.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wa-bridge-dev",
+  "main": "dev/entry.ts",
+  "compatibility_date": "2026-11-16",
+  "assets": {
+    "directory": "../web/dist/whatsapp",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/mcp", "/collector/*", "/__dev/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wa-bridge",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "wa-bridge-media" }],
+  "vars": {
+    "PLATFORM": "whatsapp",
+    "APP_ORIGIN": "http://localhost:8787",
+    "ACCESS_AUD": "dev-aud",
+    "ACCESS_ISSUER": "https://access.invalid",
+    "DEV_EMAIL": "alice@example.com",
+    "COLLECTOR_TOKEN": "dev-collector-token"
+  },
+  // TG Bridge: pass `--env telegram` to dev:migrate and dev:worker. Its own local database and
+  // bucket, so the two archives never mix.
+  "env": {
+    "telegram": {
+      "name": "tg-bridge-dev",
+      "assets": {
+        "directory": "../web/dist/telegram",
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": ["/api/*", "/mcp", "/collector/*", "/__dev/*"]
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "tg-bridge",
+          "database_id": "00000000-0000-0000-0000-000000000001",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "tg-bridge-media" }],
+      "vars": {
+        "PLATFORM": "telegram",
+        "APP_ORIGIN": "http://localhost:8787",
+        "ACCESS_AUD": "dev-aud",
+        "ACCESS_ISSUER": "https://access.invalid",
+        "DEV_EMAIL": "alice@example.com",
+        "COLLECTOR_TOKEN": "dev-collector-token"
+      }
+    }
+  }
+}
